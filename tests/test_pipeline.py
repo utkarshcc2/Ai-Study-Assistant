@@ -294,8 +294,14 @@ def test_textbook_overview_and_flashcards_clean_noise() -> None:
             "Speech and Language Processing.\n"
             "Daniel Jurafsky & James H.\n"
             "Draft of December 29, 2021.\n"
+            "“I want to talk the dialect of your people.\n"
+            "It's no use of talking unless people understand what you say.” "
+            "Zora Neale Hurston, Moses, Man of the Mountain 1939, p.\n"
+            "121 This chapter introduces machine translation (MT) cleanly.\n"
             "10.1 Encoder-Decoder Models\n"
             "Encoder-Decoder Models: Map an input sequence to an output sequence.\n"
+            "0.2, a: 0.1, witch: 0.1).\n"
+            "0.1, and 0.1, and chose the word based on which side comes up.\n"
             "There is a representational bottleneck when compressing long inputs into one vector.",
             "6 CHAPTER 10 • MACHINE TRANSLATION AND ENCODER-DECODER MODELS\n"
             "(10.6) [El jefe]i dio con un libro.\n"
@@ -327,4 +333,7 @@ def test_textbook_overview_and_flashcards_clean_noise() -> None:
     assert "CHAPTER 10" not in resp.answer
     assert "Mostr'o" not in resp.answer
     assert "information from the entire source sentence" not in resp.answer
+    assert "Zora Neale Hurston" not in resp.answer
+    assert "witch: 0.1" not in resp.answer
+    assert "0.1, and 0.1" not in resp.answer
     assert "Encoder-Decoder Models" in resp.answer or "Attention Mechanism" in resp.answer

@@ -492,6 +492,18 @@ class ExtractiveFallbackProvider:
     @staticmethod
     def _is_boilerplate_line(line: str) -> bool:
         """Detect title-page banners, diagram fragments, table headers, and page markers."""
+        stripped = line.strip()
+        if not stripped:
+            return True
+        if stripped.startswith(('"', "\u201c", "\u2018")) or (
+            stripped.count("\u201d") > stripped.count("\u201c")
+        ):
+            return True
+        if re.search(
+            r"(?:[, ]\s*(?:19|20)\d{2}\s*,?\s*pp?\.?$|[\u201d\"]\s+[A-Z][a-z]+\s+[A-Z])",
+            stripped,
+        ):
+            return True
         if re.match(r"^(?:page\s+\d+(?:\s+of\s+\d+)?|figure\s+\d+\s*:)", line, re.I):
             return True
         if re.match(r"^(?:\d+\s+)?chapter\s+\d+\s*[•\-:]", line, re.I):
@@ -537,11 +549,19 @@ class ExtractiveFallbackProvider:
         line_idx: int,
     ) -> list[str]:
         _ = line_idx
-        parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", raw_line) if p.strip()]
+        parts = [
+            p.strip()
+            for p in re.split(
+                r"(?<!\bp)(?<!\bpp)(?<!\bFig)(?<!\bEq)(?<!\bNo)(?<=[.!?])\s+",
+                raw_line,
+            )
+            if p.strip()
+        ]
         merged_parts = cls._attach_examples(parts)
         cleaned_out: list[str] = []
         for part in merged_parts:
-            if cls._is_boilerplate_line(part):
+            part = re.sub(r"^\d{3}\s+(?=[A-Z][a-z]{2,})", "", part).strip()
+            if not part or cls._is_boilerplate_line(part):
                 continue
             if re.search(
                 r"(?:[=(\[:,;\-]|\s(?:and|or|to|of|for|with|from|in|on|by|the|a|an))$",
@@ -550,6 +570,10 @@ class ExtractiveFallbackProvider:
             ):
                 continue
             if part[0].islower() or part[0] in "),.;:/":
+                continue
+            if re.match(r"^\d+(?:\.\d+)?\s*[,):]", part):
+                continue
+            if part.count(")") > part.count("(") or part.count("\u201d") > part.count("\u201c"):
                 continue
             has_structure = bool(
                 re.search(
