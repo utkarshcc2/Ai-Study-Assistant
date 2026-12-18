@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from typing import Protocol
 
 from ai_study_assistant.models import Flashcard, QuizQuestion, RetrievedChunk
+from ai_study_assistant.pptx_loader import strip_document_extension
 
 OPENAI_COMPATIBLE_PRESETS: dict[str, tuple[str | None, str]] = {
     "openai": (None, "gpt-4o-mini"),
@@ -643,7 +644,7 @@ class ExtractiveFallbackProvider:
             name, page = match.group(1), match.group(2)
             if single_doc:
                 return f"[p.{page}]"
-            stem = name[:-4] if name.lower().endswith(".pdf") else name
+            stem = strip_document_extension(name)
             short_name = stem[:18].rstrip() + "…" if len(stem) > 18 else stem
             return f"[{short_name} p.{page}]"
         return header.rstrip(":")

@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 
 from ai_study_assistant.config import BackendRuntime, resolve_backend
 from ai_study_assistant.models import Flashcard, IndexStats, QuizQuestion, RAGResponse
-from ai_study_assistant.ocr import SUPPORTED_IMAGE_EXTENSIONS, image_bytes_to_pdf_bytes
 from ai_study_assistant.pipeline import StudyAssistantPipeline
+from ai_study_assistant.pptx_loader import prepare_uploaded_document
 from ai_study_assistant.sample_pdf import get_demo_study_pdfs
 
 load_dotenv()
@@ -233,10 +233,7 @@ def _build_and_index(
                     return
                 sources: list[tuple[str, Any]] = []
                 for f in uploaded_files:
-                    raw = f.getvalue()
-                    if f.name.lower().endswith(SUPPORTED_IMAGE_EXTENSIONS):
-                        raw = image_bytes_to_pdf_bytes(raw)
-                    sources.append((f.name, raw))
+                    sources.append(prepare_uploaded_document(f.name, f.getvalue()))
                 pipeline.ingest_pdfs(sources)
 
         st.session_state.pipeline = pipeline
@@ -590,8 +587,8 @@ def main() -> None:
     with st.sidebar:
         st.markdown("### 📄 Study Materials")
         uploaded_files = st.file_uploader(
-            "Upload PDFs or Note Images (PNG/JPG)",
-            type=["pdf", "png", "jpg", "jpeg", "webp"],
+            "Upload PDFs, PowerPoint (.pptx), or Images",
+            type=["pdf", "pptx", "png", "jpg", "jpeg", "webp"],
             accept_multiple_files=True,
         )
 

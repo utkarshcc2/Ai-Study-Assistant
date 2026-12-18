@@ -413,7 +413,7 @@ function resetStudyOutputs() {
 }
 
 function shortDocLabel(filename) {
-  const stem = filename.replace(/\.pdf$/i, "");
+  const stem = filename.replace(/\.(pdf|pptx|png|jpe?g|webp)$/i, "");
   return stem.length > 20 ? `${stem.slice(0, 18).trimEnd()}…` : stem;
 }
 

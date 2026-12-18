@@ -32,8 +32,8 @@ from ai_study_assistant.models import (
     SuggestedPrompt,
     WorkspaceStudyState,
 )
-from ai_study_assistant.ocr import SUPPORTED_IMAGE_EXTENSIONS, image_bytes_to_pdf_bytes
 from ai_study_assistant.pipeline import StudyAssistantPipeline
+from ai_study_assistant.pptx_loader import prepare_uploaded_document
 from ai_study_assistant.sample_pdf import get_demo_study_pdfs
 from ai_study_assistant.workspace_store import WorkspaceStore
 
@@ -404,29 +404,16 @@ def create_app(workspace_dir: Path | None = None) -> FastAPI:
         if not files:
             raise HTTPException(
                 status_code=400,
-                detail="Select at least one PDF or note image file.",
+                detail="Select at least one PDF, PowerPoint (.pptx), or note image file.",
             )
         sources: list[tuple[str, bytes]] = []
         for uploaded in files:
             raw = await uploaded.read()
             name = uploaded.filename or "document.pdf"
-            lower_name = name.lower()
-            if lower_name.endswith(".pdf"):
-                sources.append((name, raw))
-            elif lower_name.endswith(SUPPORTED_IMAGE_EXTENSIONS):
-                try:
-                    pdf_bytes = image_bytes_to_pdf_bytes(raw)
-                except ValueError as exc:
-                    raise HTTPException(status_code=400, detail=str(exc)) from exc
-                sources.append((name, pdf_bytes))
-            else:
-                raise HTTPException(
-                    status_code=400,
-                    detail=(
-                        f"Unsupported file '{name}'. "
-                        "Upload PDF or image files (PNG, JPG, WebP)."
-                    ),
-                )
+            try:
+                sources.append(prepare_uploaded_document(name, raw))
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         pipeline = sessions.create(x_session_id)
         try:

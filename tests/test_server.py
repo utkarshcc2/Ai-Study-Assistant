@@ -342,3 +342,109 @@ def test_server_ingests_and_highlights_uploaded_image_file(tmp_path: Path) -> No
     assert prev_res.status_code == 200
     assert prev_res.content.startswith(b"\x89PNG")
     assert int(prev_res.headers["x-highlight-count"]) >= 1
+
+
+def _build_minimal_pptx_bytes() -> bytes:
+    import zipfile
+
+    buf = io.BytesIO()
+    slide1 = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+        ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        "<p:cSld><p:spTree><p:sp><p:txBody>"
+        "<a:p><a:r><a:t>Cloud Security &amp; IAM</a:t></a:r></a:p>"
+        "<a:p><a:r><a:t>Authentication proves who you are using passwords or MFA.</a:t></a:r></a:p>"
+        "</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+    )
+    slide2 = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+        ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        "<p:cSld><p:spTree><p:sp><p:txBody>"
+        "<a:p><a:r><a:t>Principle of Least Privilege</a:t></a:r></a:p>"
+        "<a:p><a:r><a:t>Grant users only the minimum permissions needed.</a:t></a:r></a:p>"
+        "</p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+    )
+    slide2_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1"'
+        ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide"'
+        ' Target="../notesSlides/notesSlide2.xml"/>'
+        "</Relationships>"
+    )
+    notes2 = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+        ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        "<p:cSld><p:spTree><p:sp><p:txBody>"
+        "<a:p><a:r><a:t>Never use root credentials for daily app workloads.</a:t></a:r></a:p>"
+        "</p:txBody></p:sp></p:spTree></p:cSld></p:notes>"
+    )
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("ppt/slides/slide1.xml", slide1)
+        zf.writestr("ppt/slides/slide2.xml", slide2)
+        zf.writestr("ppt/slides/_rels/slide2.xml.rels", slide2_rels)
+        zf.writestr("ppt/notesSlides/notesSlide2.xml", notes2)
+    return buf.getvalue()
+
+
+def test_server_ingests_queries_and_highlights_pptx_slides(tmp_path: Path) -> None:
+    app = create_app(workspace_dir=tmp_path)
+    client = TestClient(app)
+    headers = {"X-Session-Id": "pptx-upload-session"}
+
+    pptx_bytes = _build_minimal_pptx_bytes()
+    upload = client.post(
+        "/api/ingest",
+        files=[
+            (
+                "files",
+                (
+                    "cloud_iam_slides.pptx",
+                    pptx_bytes,
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                ),
+            )
+        ],
+        headers=headers,
+    )
+    assert upload.status_code == 200
+    assert upload.json()["document_names"] == ["cloud_iam_slides.pptx"]
+    assert upload.json()["total_pages"] == 2
+
+    ask_res = client.post(
+        "/api/ask",
+        json={
+            "question": (
+                "What does Principle of Least Privilege mean and "
+                "what do notes say about root credentials?"
+            )
+        },
+        headers=headers,
+    )
+    assert ask_res.status_code == 200
+    answer = ask_res.json()["answer"]
+    assert "minimum permissions" in answer or "root credentials" in answer
+
+    prev_res = client.get(
+        "/api/preview",
+        params={
+            "source": "cloud_iam_slides.pptx",
+            "page": 2,
+            "highlight": "Grant users only the minimum permissions needed",
+        },
+        headers=headers,
+    )
+    assert prev_res.status_code == 200
+    assert prev_res.content.startswith(b"\x89PNG")
+    assert int(prev_res.headers["x-highlight-count"]) >= 1
+
+    legacy_res = client.post(
+        "/api/ingest",
+        files=[("files", ("legacy_deck.ppt", b"old-binary-ppt", "application/vnd.ms-powerpoint"))],
+        headers=headers,
+    )
+    assert legacy_res.status_code == 400
+    assert ".pptx" in legacy_res.json()["detail"]

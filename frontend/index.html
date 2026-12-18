@@ -296,7 +296,7 @@
       </div>
 
       <div class="ws-side-actions">
-        <button class="side-btn" id="side-upload-btn" type="button">🖼️ Upload PDF / Images</button>
+        <button class="side-btn" id="side-upload-btn" type="button">🖼️ Upload PDF / PPTX / Images</button>
         <button class="side-btn" id="side-demo-btn" type="button">✨ Sample Study Notes</button>
       </div>
 
@@ -317,20 +317,20 @@
       <!-- State A: Dropzone (shown when no PDFs indexed) -->
       <div id="ws-empty-state" class="ws-drop-container">
         <h2 class="ws-drop-title">
-          Study with any <span class="pdf-tilt">PDF</span> or Image
+          Study with any <span class="pdf-tilt">PDF</span>, PPTX, or Image
         </h2>
         <p class="ws-drop-sub">
-          Drop your PDF notes, textbooks, or photos below to unlock Chat, 3D Flashcards, Study Guides &amp; Quizzes.
+          Drop your PDF notes, PowerPoint slides (.pptx), or photos below to unlock Chat, 3D Flashcards, Study Guides &amp; Quizzes.
         </p>
 
         <div class="dropzone" id="pdf-dropzone" tabindex="0">
-          <input type="file" id="pdf-file-input" accept=".pdf,application/pdf,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden />
+          <input type="file" id="pdf-file-input" accept=".pdf,application/pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden />
           <div class="drop-icon">📄</div>
-          <h3>Drag &amp; drop PDFs or Note Images here</h3>
-          <p>Supports PDFs + PNG / JPG note photos (auto OCR) • Highlighted citations</p>
+          <h3>Drag &amp; drop PDFs, PPTX Slides, or Images here</h3>
+          <p>Supports PDFs, .pptx slides &amp; speaker notes, and PNG / JPG photos (auto OCR)</p>
           <div class="drop-actions">
             <button class="btn-primary-pill" id="select-files-btn" type="button">
-              Select PDF or Image Files
+              Select PDF, PPTX, or Image Files
             </button>
             <button class="btn-glass-pill" id="drop-demo-btn" type="button">
               ✨ Try Sample Study Notes
@@ -379,13 +379,13 @@
                   class="btn-attach"
                   id="chat-upload-btn"
                   type="button"
-                  title="Upload PDF or Note Image (PNG/JPG)"
-                  aria-label="Upload PDF or note image"
+                  title="Upload PDF, PPTX, or Note Image"
+                  aria-label="Upload PDF, PPTX, or note image"
                 >📎</button>
                 <input
                   type="text"
                   id="chat-input"
-                  placeholder="Ask anything from your uploaded PDFs or note images..."
+                  placeholder="Ask anything from your uploaded PDFs, PPTX slides, or images..."
                   autocomplete="off"
                 />
                 <button class="btn-send" id="chat-send-btn" type="submit" aria-label="Send">↑</button>
