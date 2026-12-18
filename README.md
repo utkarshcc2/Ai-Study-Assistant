@@ -1,10 +1,14 @@
 # AI Study Assistant — PDF & Image RAG Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-6366F1?logo=render&logoColor=white)](https://ai-study-assistant-zkbk.onrender.com/)
 [![CI](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-RAG-1C3C3C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
+> **🚀 Live Web App:** **https://ai-study-assistant-zkbk.onrender.com/**  
+> *(Hosted on Render Free Tier — works immediately in **Offline Study** mode with built-in OS/DBMS demo notes or your own PDF/image uploads; first request after inactivity may take ~30–50s to wake.)*
 
 A dark-aesthetic, **online + offline** AI Study Assistant built with **Python, LangChain, FAISS + BM25 Hybrid Search, RapidOCR, PyPDFium2, FastAPI**, and a custom Midnight-Aurora web UI (with an optional Streamlit interface in `app.py`).
 
