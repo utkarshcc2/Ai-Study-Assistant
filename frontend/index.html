@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Assistant — PDF-Based RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="bg-aurora" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <a href="#home" class="brand" id="nav-brand">
+          <svg class="brand-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="4" r="2.6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="24" cy="14" r="2.6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="14" cy="24" r="2.6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="4" cy="14" r="2.6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M16 6L22 12M22 16L16 22M12 22L6 16M6 12L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">AI Study Assistant</span>
+        </a>
+        <button class="mode-badge" id="nav-mode-badge" type="button" title="Switch Offline / Online mode">
+          ⚡ Offline Study ▾
+        </button>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-link active" data-nav="home">Home</button>
+        <div class="dropdown" id="tools-dropdown">
+          <button class="nav-link dropdown-trigger" id="tools-trigger" type="button">
+            Tools <span class="chevron">▾</span>
+          </button>
+          <div class="dropdown-menu" id="tools-menu">
+            <button class="dropdown-item" data-open-tool="chat">
+              <span class="dd-icon indigo">💬</span>
+              <span>
+                <strong>Chat with PDF</strong>
+                <small>Ask doubts with page citations</small>
+              </span>
+            </button>
+            <button class="dropdown-item" data-open-tool="flashcards">
+              <span class="dd-icon violet">🗂️</span>
+              <span>
+                <strong>3D Flashcards</strong>
+                <small>Flip cards &amp; track mastery</small>
+              </span>
+            </button>
+            <button class="dropdown-item" data-open-tool="quiz">
+              <span class="dd-icon cyan">🧠</span>
+              <span>
+                <strong>Practice Quiz</strong>
+                <small>Self-graded MCQs from notes</small>
+              </span>
+            </button>
+            <button class="dropdown-item" data-open-tool="summary">
+              <span class="dd-icon emerald">📝</span>
+              <span>
+                <strong>Smart Summary</strong>
+                <small>Structured revision guides</small>
+              </span>
+            </button>
+          </div>
+        </div>
+        <a href="#how-it-works" class="nav-link" data-scroll-home="how-it-works">How It Works</a>
+        <a href="#faq" class="nav-link" data-scroll-home="faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn-primary-pill" id="nav-launch-btn" type="button">
+          Open Workspace <span>→</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LANDING PAGE -->
+  <main id="landing-view" class="view active">
+    <section class="hero" id="home">
+      <div class="hero-pill">✨ Hybrid RAG Engine • Works Online &amp; Offline</div>
+      <h1 class="hero-heading">
+        Master Any <span class="pdf-tilt">PDF</span> with AI Study Assistant
+      </h1>
+      <p class="hero-subtitle">
+        Upload lecture notes, textbooks, or research papers once. Ask doubts with
+        <strong>live page previews</strong>, flip <strong>3D flashcards</strong>, and test yourself
+        with grounded quizzes — zero signup required.
+      </p>
+      <div class="hero-ctas">
+        <button class="btn-primary-lg" id="hero-start-btn" type="button">
+          Start Studying Free <span>→</span>
+        </button>
+        <button class="btn-glass-lg" id="hero-demo-btn" type="button">
+          ⚡ Try Interactive Demo
+        </button>
+      </div>
+
+      <!-- Interactive Workspace Preview Showcase -->
+      <div class="hero-showcase">
+        <div class="showcase-header">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+          <span class="showcase-title">AI Study Assistant Workspace</span>
+          <span class="showcase-pill">Live Citation + 3D Cards</span>
+        </div>
+        <div class="showcase-grid">
+          <div class="showcase-chat">
+            <div class="sc-msg user">How does a TLB reduce memory latency?</div>
+            <div class="sc-msg bot">
+              The <strong>Translation Lookaside Buffer (TLB)</strong> caches recent virtual-to-physical
+              page translations so the CPU avoids full page-table lookups.
+              <div class="sc-cite-row">
+                <span class="sc-cite">📄 operating_systems_notes.pdf • p.1</span>
+                <span class="sc-cite">👁️ Live Preview</span>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-card-mini">
+            <span class="mini-tag">3D ACTIVE RECALL</span>
+            <h4>What triggers a Page Fault?</h4>
+            <p>Accessing a virtual page not currently mapped in physical RAM.</p>
+            <div class="mini-bar"><span style="width: 72%"></span></div>
+            <small>Mastery Progress • 72%</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Bento Section -->
+    <section class="section" id="tools">
+      <div class="section-head">
+        <span class="section-kicker">AI-POWERED STUDY SUITE</span>
+        <h2>Everything you need to conquer your syllabus</h2>
+        <p>Four interactive study tools inside one unified workspace — no switching tabs or re-uploading PDFs.</p>
+      </div>
+      <div class="tools-grid">
+        <article class="tool-card tint-indigo">
+          <div class="tool-icon indigo">💬</div>
+          <h3>Chat with PDF</h3>
+          <p>Ask questions across multiple textbooks simultaneously and inspect exact page citations side-by-side.</p>
+          <button class="tool-cta" data-open-tool="chat" type="button">Try PDF Chat →</button>
+        </article>
+        <article class="tool-card tint-violet">
+          <div class="tool-icon violet">🗂️</div>
+          <h3>3D Flip Flashcards</h3>
+          <p>Generate interactive flip cards from key concepts, track mastery progress, and export decks as Markdown.</p>
+          <button class="tool-cta" data-open-tool="flashcards" type="button">Try Flashcards →</button>
+        </article>
+        <article class="tool-card tint-cyan">
+          <div class="tool-icon cyan">🧠</div>
+          <h3>Smart Quiz &amp; Guides</h3>
+          <p>Build revision summaries and instant-graded practice quizzes grounded strictly in your uploaded notes.</p>
+          <button class="tool-cta" data-open-tool="quiz" type="button">Try Quiz Studio →</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Benefits Grid -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-kicker">WHY CHOOSE AI STUDY ASSISTANT</span>
+        <h2>Built for speed, accuracy, and real retention</h2>
+      </div>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-ico">⚡</div>
+          <h4>Hybrid FAISS + BM25</h4>
+          <p>Combines semantic embeddings with keyword ranking so technical terms, formulas, and acronyms never get missed.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-ico">👁️</div>
+          <h4>Live PDF Page Previews</h4>
+          <p>Verify any answer against the rendered original PDF page image right next to your conversation.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-ico">🌐</div>
+          <h4>Online &amp; Offline Ready</h4>
+          <p>Runs with cloud AI when keys are configured in backend secrets, or works 100% offline with zero setup.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-ico">🎯</div>
+          <h4>Grounded Citations</h4>
+          <p>Every response surfaces source filenames and 1-indexed page numbers to reduce hallucinations.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-ico">📈</div>
+          <h4>Mastery Tracking</h4>
+          <p>Mark flashcards as mastered or review-again and filter weak concepts before exams.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-ico">🔒</div>
+          <h4>Zero UI Clutter</h4>
+          <p>No confusing model dropdowns or API forms — just drop your PDFs and start studying immediately.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <span class="section-kicker">HOW IT WORKS</span>
+        <h2>From raw PDFs to exam-ready in 4 steps</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h4>Drop Your PDFs</h4>
+          <p>Drag and drop one or multiple lecture PDFs, or try our built-in sample study notes in one click.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h4>Hybrid Indexing</h4>
+          <p>Pages are cleaned, chunked with page metadata, and indexed into FAISS + BM25 in milliseconds.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h4>Chat &amp; Preview Pages</h4>
+          <p>Ask doubts in natural language and click any citation to inspect the original PDF page image.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <h4>Revise with Cards &amp; Quizzes</h4>
+          <p>Flip 3D flashcards, generate structured revision guides, and test yourself with instant MCQs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <span class="section-kicker">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Does AI Study Assistant work without an internet connection or API key?</summary>
+          <p>Yes! When no backend API key is configured, AI Study Assistant automatically runs in Offline Study mode using local hybrid retrieval and grounded extractive Q&amp;A, summaries, flashcards, and quizzes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I enable full generative AI responses?</summary>
+          <p>Set <code>GOOGLE_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>OPENAI_API_KEY</code>, or <code>OPENROUTER_API_KEY</code> in your backend <code>.env</code> file. The app switches to Online AI automatically while keeping the UI clean for students.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I upload multiple PDF textbooks at once?</summary>
+          <p>Yes. Upload multiple PDFs together, filter questions or quizzes to a specific document in the sidebar, and preview exact pages from any file.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How accurate are the citations?</summary>
+          <p>Each chunk preserves its exact PDF filename and 1-indexed page number. Clicking any citation renders the actual PDF page image right beside your answer.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>
+          <strong class="brand-name">AI Study Assistant</strong>
+          <p>PDF-Based RAG Study Assistant • Built with Python, LangChain, FAISS &amp; FastAPI</p>
+        </div>
+        <button class="btn-primary-pill" id="footer-launch-btn" type="button">
+          Launch Study Workspace →
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- VIEW 2: UNIFIED APP-SHELL WORKSPACE -->
+  <section id="workspace-view" class="view workspace-shell">
+    <!-- Left Collapsible Sidebar -->
+    <aside class="ws-sidebar" id="ws-sidebar">
+      <div class="ws-side-top">
+        <button class="btn-new-session" id="new-session-btn" type="button">
+          + New Session
+        </button>
+        <button class="icon-btn" id="collapse-sidebar-btn" type="button" title="Toggle sidebar">
+          ◀
+        </button>
+      </div>
+
+      <div class="ws-side-section">
+        <div class="side-label">Study Documents</div>
+        <div class="doc-list" id="sidebar-doc-list">
+          <div class="doc-empty">No PDFs indexed yet</div>
+        </div>
+      </div>
+
+      <div class="ws-side-actions">
+        <button class="side-btn" id="side-upload-btn" type="button">🖼️ Upload PDF / Images</button>
+        <button class="side-btn" id="side-demo-btn" type="button">✨ Sample Study Notes</button>
+      </div>
+
+      <div class="ws-side-footer">
+        <button class="side-mode-pill" id="side-mode-pill" type="button" title="Switch Offline / Online mode">
+          ⚡ Offline Study ▾
+        </button>
+        <button class="side-link" id="back-home-btn" type="button">← Back to Home</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="ws-main">
+      <button class="sidebar-reopen-btn hidden" id="reopen-sidebar-btn" type="button" title="Open sidebar">
+        ☰ Docs
+      </button>
+
+      <!-- State A: Dropzone (shown when no PDFs indexed) -->
+      <div id="ws-empty-state" class="ws-drop-container">
+        <h2 class="ws-drop-title">
+          Study with any <span class="pdf-tilt">PDF</span> or Image
+        </h2>
+        <p class="ws-drop-sub">
+          Drop your PDF notes, textbooks, or photos below to unlock Chat, 3D Flashcards, Study Guides &amp; Quizzes.
+        </p>
+
+        <div class="dropzone" id="pdf-dropzone" tabindex="0">
+          <input type="file" id="pdf-file-input" accept=".pdf,application/pdf,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden />
+          <div class="drop-icon">📄</div>
+          <h3>Drag &amp; drop PDFs or Note Images here</h3>
+          <p>Supports PDFs + PNG / JPG note photos (auto OCR) • Highlighted citations</p>
+          <div class="drop-actions">
+            <button class="btn-primary-pill" id="select-files-btn" type="button">
+              Select PDF or Image Files
+            </button>
+            <button class="btn-glass-pill" id="drop-demo-btn" type="button">
+              ✨ Try Sample Study Notes
+            </button>
+          </div>
+          <div class="drop-status hidden" id="upload-progress">Indexing your PDFs...</div>
+        </div>
+
+        <div class="trust-row">
+          <span class="trust-pill">⚡ Hybrid FAISS + BM25</span>
+          <span class="trust-pill">👁️ Live Page Previews</span>
+          <span class="trust-pill">🗂️ 3D Active Recall Cards</span>
+        </div>
+      </div>
+
+      <!-- State B: Active Multi-Tool Workspace -->
+      <div id="ws-active-state" class="ws-active hidden">
+        <div class="ws-topbar">
+          <div class="tool-tabs" role="tablist">
+            <button class="tool-tab active" data-tool="chat" type="button">💬 Chat PDF</button>
+            <button class="tool-tab" data-tool="flashcards" type="button">🗂️ 3D Flashcards</button>
+            <button class="tool-tab" data-tool="summary" type="button">📝 Study Guide</button>
+            <button class="tool-tab" data-tool="quiz" type="button">🧠 Practice Quiz</button>
+          </div>
+          <div class="ws-topbar-right">
+            <span class="saved-chip hidden" id="ws-saved-chip" title="PDFs, chat history, flashcards, and quizzes auto-save locally across reloads & restarts">💾 Saved</span>
+            <span class="stats-chip" id="ws-stats-chip">0 PDFs • 0 Pages</span>
+            <button class="btn-glass-sm" id="toggle-preview-btn" type="button">📖 Page Viewer</button>
+          </div>
+        </div>
+
+        <div class="ws-split" id="ws-split">
+          <!-- Tool Content Pane -->
+          <div class="ws-tool-pane">
+            <!-- TOOL 1: CHAT -->
+            <div class="tool-panel active" id="panel-chat">
+              <div class="chat-scroll" id="chat-messages">
+                <div class="chat-welcome" id="chat-welcome">
+                  <h3>Ask anything from your notes</h3>
+                  <p>Pick a quick prompt below or type your own question:</p>
+                  <div class="quick-chips" id="quick-chips"></div>
+                </div>
+              </div>
+              <form class="chat-composer" id="chat-form">
+                <button
+                  class="btn-attach"
+                  id="chat-upload-btn"
+                  type="button"
+                  title="Upload PDF or Note Image (PNG/JPG)"
+                  aria-label="Upload PDF or note image"
+                >📎</button>
+                <input
+                  type="text"
+                  id="chat-input"
+                  placeholder="Ask anything from your uploaded PDFs or note images..."
+                  autocomplete="off"
+                />
+                <button class="btn-send" id="chat-send-btn" type="submit" aria-label="Send">↑</button>
+              </form>
+            </div>
+
+            <!-- TOOL 2: 3D FLASHCARDS -->
+            <div class="tool-panel" id="panel-flashcards">
+              <div class="tool-controls">
+                <input type="text" id="fc-topic-input" placeholder="Optional topic focus..." />
+                <select id="fc-count-select">
+                  <option value="4">4 Cards</option>
+                  <option value="6" selected>6 Cards</option>
+                  <option value="8">8 Cards</option>
+                </select>
+                <button class="btn-primary-pill" id="fc-generate-btn" type="button">Build Deck</button>
+              </div>
+
+              <div id="fc-empty" class="panel-empty">
+                Click <strong>Build Deck</strong> to generate interactive 3D flip flashcards from your PDFs.
+              </div>
+
+              <div id="fc-stage" class="fc-stage hidden">
+                <div class="fc-meta-row">
+                  <div class="mastery-wrap">
+                    <div class="mastery-label">
+                      <span id="fc-mastery-text">Mastered 0 / 6</span>
+                    </div>
+                    <div class="mastery-track"><div class="mastery-fill" id="fc-mastery-fill"></div></div>
+                  </div>
+                  <div class="fc-filter-wrap">
+                    <select id="fc-filter-select">
+                      <option value="all">All Cards</option>
+                      <option value="review">Needs Review</option>
+                    </select>
+                    <button class="btn-glass-sm" id="fc-export-btn" type="button">⬇ Export .md</button>
+                  </div>
+                </div>
+
+                <div class="fc-scene" id="fc-scene">
+                  <div class="fc-card" id="fc-card">
+                    <div class="fc-face fc-front">
+                      <div class="fc-face-top">
+                        <span class="fc-pill" id="fc-counter">CARD 1 OF 6</span>
+                        <span class="fc-status-tag" id="fc-status-tag">STUDYING</span>
+                      </div>
+                      <div class="fc-face-body" id="fc-front-text"></div>
+                      <div class="fc-face-bottom">
+                        <span id="fc-hint-text"></span>
+                        <span>Click card to flip ↻</span>
+                      </div>
+                    </div>
+                    <div class="fc-face fc-back">
+                      <div class="fc-face-top">
+                        <span class="fc-pill cyan">ANSWER</span>
+                        <span class="fc-status-tag" id="fc-status-tag-back">STUDYING</span>
+                      </div>
+                      <div class="fc-face-body back" id="fc-back-text"></div>
+                      <div class="fc-face-bottom">
+                        <span class="fc-cite" id="fc-citation-text"></span>
+                        <span>Click to flip back ↺</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fc-actions">
+                  <button class="btn-glass-sm" id="fc-prev-btn" type="button">◀ Prev</button>
+                  <button class="btn-glass-sm" id="fc-flip-btn" type="button">🔄 Show Answer</button>
+                  <button class="btn-glass-sm warn" id="fc-review-btn" type="button">🔁 Review Again</button>
+                  <button class="btn-primary-pill" id="fc-got-btn" type="button">✅ Got It</button>
+                  <button class="btn-glass-sm" id="fc-next-btn" type="button">Next ▶</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TOOL 3: SUMMARY -->
+            <div class="tool-panel" id="panel-summary">
+              <div class="tool-controls">
+                <input type="text" id="sum-topic-input" placeholder="Optional topic focus..." />
+                <button class="btn-primary-pill" id="sum-generate-btn" type="button">Generate Study Guide</button>
+              </div>
+              <div id="sum-empty" class="panel-empty">
+                Click <strong>Generate Study Guide</strong> for structured revision notes with source citations.
+              </div>
+              <div id="sum-output" class="summary-output hidden"></div>
+            </div>
+
+            <!-- TOOL 4: QUIZ -->
+            <div class="tool-panel" id="panel-quiz">
+              <div class="tool-controls">
+                <input type="text" id="quiz-topic-input" placeholder="Optional topic focus..." />
+                <select id="quiz-count-select">
+                  <option value="3">3 Questions</option>
+                  <option value="4" selected>4 Questions</option>
+                  <option value="6">6 Questions</option>
+                </select>
+                <button class="btn-primary-pill" id="quiz-generate-btn" type="button">Generate Quiz</button>
+              </div>
+              <div id="quiz-score-banner" class="quiz-score-banner hidden"></div>
+              <div id="quiz-empty" class="panel-empty">
+                Click <strong>Generate Quiz</strong> to create an interactive self-graded quiz from your notes.
+              </div>
+              <div id="quiz-list" class="quiz-list"></div>
+            </div>
+          </div>
+
+          <!-- Live PDF Page Preview Drawer -->
+          <aside class="preview-drawer hidden" id="preview-drawer">
+            <div class="preview-head">
+              <div>
+                <span class="preview-kicker">LIVE PAGE PREVIEW</span>
+                <h4 id="preview-filename">document.pdf</h4>
+                <span class="preview-highlight-badge hidden" id="preview-highlight-badge">✨ Source Highlighted</span>
+              </div>
+              <button class="icon-btn" id="preview-close-btn" type="button" aria-label="Close preview">✕</button>
+            </div>
+            <div class="preview-nav">
+              <button class="btn-glass-sm" id="preview-prev-btn" type="button">◀ Prev</button>
+              <span id="preview-page-label">Page 1 / 1</span>
+              <button class="btn-glass-sm" id="preview-next-btn" type="button">Next ▶</button>
+            </div>
+            <div class="preview-canvas">
+              <img id="preview-img" alt="PDF Page Preview" />
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Study Mode Modal (Offline vs Online AI) -->
+  <div class="modal-backdrop hidden" id="mode-modal" role="dialog" aria-modal="true" aria-labelledby="mode-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">STUDY MODE</span>
+          <h3 id="mode-modal-title">Choose Offline or Online AI</h3>
+        </div>
+        <button class="icon-btn" id="mode-modal-close" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-sub">
+        Switch anytime — both modes give structured Short + Detailed study notes with page citations.
+      </p>
+
+      <div class="mode-choices">
+        <button class="mode-choice active" id="choice-offline" type="button">
+          <div class="mc-top">
+            <span>⚡ Offline Study</span>
+            <span class="mc-badge">Zero Setup</span>
+          </div>
+          <p>Works without internet or API keys. Fast local hybrid search + structured study notes, flashcards, and quizzes.</p>
+        </button>
+        <button class="mode-choice" id="choice-online" type="button">
+          <div class="mc-top">
+            <span>🟢 Online AI</span>
+            <span class="mc-badge online">Deep Synthesis</span>
+          </div>
+          <p>Connect Gemini, Groq, OpenAI, OpenRouter, or local Ollama for natural human-like explanations and custom study guides.</p>
+        </button>
+      </div>
+
+      <div class="online-key-panel hidden" id="online-key-panel">
+        <p class="server-key-note hidden" id="server-key-note">
+          ✅ Server Online AI is already configured — click Apply Mode to activate, or enter your own key below.
+        </p>
+        <div class="online-fields" id="online-fields">
+          <select id="mode-provider-select" aria-label="AI Service">
+            <option value="gemini">Google Gemini (Free Tier)</option>
+            <option value="groq">Groq (Fast Free Tier)</option>
+            <option value="openai">OpenAI</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Local Ollama</option>
+          </select>
+          <input type="password" id="mode-apikey-input" placeholder="Paste API key (kept only in this browser session)" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-glass-pill" id="mode-cancel-btn" type="button">Cancel</button>
+        <button class="btn-primary-pill" id="mode-apply-btn" type="button">Apply Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
