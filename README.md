@@ -139,3 +139,13 @@ mypy src tests --strict
 ruff check .
 pytest -v --tb=short
 ```
+
+---
+
+## Live Cloud Deployment (Free 24×7 Hosting)
+
+- **Render (1-Click Docker Blueprint via `render.yaml`):**
+  1. Sign in to [Render](https://render.com) with GitHub → **New +** → **Blueprint** → select `utkarshcc2/Ai-Study-Assistant`.
+  2. Click **Apply** — Render builds [Dockerfile](Dockerfile), verifies `/health`, and publishes a public `https://...onrender.com` URL.
+- **Hugging Face Spaces (Free 16 GB RAM Docker Space):**
+  - Ready for container deployment via [Dockerfile](Dockerfile) on port `7860` with non-root UID `1000` workspace persistence.
