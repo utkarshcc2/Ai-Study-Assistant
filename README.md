@@ -1,4 +1,4 @@
-# AI Study Assistant — PDF & Image RAG Platform
+# AI Study Assistant — PDF, PPTX & Image RAG Platform
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-6366F1?logo=render&logoColor=white)](https://ai-study-assistant-zkbk.onrender.com/)
 [![CI](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@
 
 A dark-aesthetic, **online + offline** AI Study Assistant built with **Python, LangChain, FAISS + BM25 Hybrid Search, RapidOCR, PyPDFium2, FastAPI**, and a custom Midnight-Aurora web UI (with an optional Streamlit interface in `app.py`).
 
-Upload **digital PDFs, scanned image-only PDFs, or direct note photos (`PNG`, `JPG`, `WebP`)**, ask doubts with **real-time SSE token streaming**, inspect **highlighted citations directly on live page previews**, revise with **3D active-recall flashcards**, export **structured study guides**, and practice with **concept-based MCQs**.
+Upload **digital PDFs, scanned image-only PDFs, PowerPoint slides (`.pptx` + speaker notes), or direct note photos (`PNG`, `JPG`, `WebP`)**, ask doubts with **real-time SSE token streaming**, inspect **highlighted citations directly on live page previews**, revise with **3D active-recall flashcards**, export **structured study guides**, and practice with **concept-based MCQs**.
 
 ---
 
@@ -33,7 +33,7 @@ Upload **digital PDFs, scanned image-only PDFs, or direct note photos (`PNG`, `J
 
 ```mermaid
 flowchart LR
-    U["PDF / Scanned PDF / Note Image"] --> EXT{"Digital Text >= 25 chars?"}
+    U["PDF / PPTX / Note Image"] --> EXT{"Digital Text >= 25 chars?"}
     EXT -- "Yes" --> NORM["Normalize & Page-Aware Chunking"]
     EXT -- "No (Scan / Photo)" --> OCR["Offline RapidOCR (ONNX)"]
     OCR -- "Sparse Text & Online" --> VIS["Online Vision Fallback"]
@@ -56,8 +56,9 @@ flowchart LR
 - **Hybrid RAG Retrieval (`FAISS` + `BM25Okapi` + RRF):** Combines semantic vector search with exact keyword BM25 ranking ([retriever.py](src/ai_study_assistant/retriever.py)) and includes an automated benchmark ([eval.py](src/ai_study_assistant/eval.py)).
 - **Live SSE Streaming (`💬 Chat PDF`):** Real-time token streaming via `/api/ask/stream` producing structured **Short Explanation + Detailed Points** with clickable bottom `👁️ Page X` source pills.
 - **Highlighted Live Page Previews:** Clicking any `👁️` source pill renders the exact cited page PNG with **translucent yellow-amber highlighter overlays** over matched passages—using `pypdfium2` text bounding boxes on digital PDFs and `RapidOCR` pixel bounding boxes on scans/images ([pdf_preview.py](src/ai_study_assistant/pdf_preview.py)).
-- **Scanned PDF & Direct Image OCR + Online Vision Fallback:**
-  - Automatically runs **offline ONNX OCR (`rapidocr-onnxruntime`)** on scanned PDFs and uploaded `PNG`, `JPG`, `JPEG`, or `WebP` photos ([ocr.py](src/ai_study_assistant/ocr.py)).
+- **PowerPoint (`.pptx`), Scanned PDF & Direct Image OCR + Online Vision Fallback:**
+  - Parses `.pptx` slides, tables, and **speaker notes** into indexed slide previews ([pptx_loader.py](src/ai_study_assistant/pptx_loader.py)), with automatic OCR fallback for image-only slides.
+  - Runs **offline ONNX OCR (`rapidocr-onnxruntime`)** on scanned PDFs and uploaded `PNG`, `JPG`, `JPEG`, or `WebP` photos ([ocr.py](src/ai_study_assistant/ocr.py)).
   - Seamlessly falls back to multimodal **Online Vision** (`GeminiProvider` / `OpenAICompatibleProvider`) when Online AI mode is enabled and offline OCR finds sparse text.
 - **Persistent Workspaces:** Auto-saves indexed PDFs/images, hybrid index, chat history, flashcards mastery progress, study guide, and quiz answers to `data/workspaces/` across browser reloads and server restarts ([workspace_store.py](src/ai_study_assistant/workspace_store.py)).
 - **4 Integrated Study Tools:**
@@ -85,6 +86,7 @@ ai-study-assistant/
 │   ├── models.py                   # Pydantic schemas (chunks, quiz, workspace state)
 │   ├── ocr.py                      # RapidOCR extraction, image->PDF & Vision fallback
 │   ├── pdf_loader.py               # Digital + scanned PDF extraction & chunking
+│   ├── pptx_loader.py              # PowerPoint (.pptx) slide & notes parser + upload router
 │   ├── pdf_preview.py              # pypdfium2 PNG renderer & RGBA passage highlighter
 │   ├── retriever.py                # BM25Okapi + FAISS + RRF hybrid search
 │   ├── llm.py                      # Gemini / OpenAI-compatible / Offline synthesis & quiz
