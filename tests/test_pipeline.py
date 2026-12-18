@@ -257,6 +257,7 @@ def test_flashcards_and_study_guide_filter_banners_tables_and_truncated_lines() 
             "Metadata: Data about data such as author name and topic.\n"
             "Linked Data: Connecting different datasets so machines jump across facts.\n"
             "What Users Do & Examples\n"
+            "Tool Type Best Used For (Easy Exam Points)\n"
             "Human + Machine working as one\n"
             "1.4 Components of SNA\n"
             "Nodes (Vertices): Entities represented as dots in a graph.\n"
@@ -277,6 +278,7 @@ def test_flashcards_and_study_guide_filter_banners_tables_and_truncated_lines() 
 
     guide = pipeline.summarize()
     assert "What Users Do & Examples" not in guide.answer
+    assert "Tool Type Best Used For" not in guide.answer
     assert "Human + Machine working as one" not in guide.answer
     assert "Simple Meaning:" not in guide.answer
     assert not guide.answer.rstrip().endswith(" or")

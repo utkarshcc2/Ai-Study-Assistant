@@ -23,6 +23,7 @@ const state = {
   mastery: {},
   quizQuestions: [],
   quizAnswers: {},
+  summaryMarkdown: "",
   preview: null,
 };
 
@@ -401,9 +402,12 @@ function resetStudyOutputs() {
   document.getElementById("fc-stage").classList.add("hidden");
   document.getElementById("fc-empty").classList.remove("hidden");
   document.getElementById("sum-output").classList.add("hidden");
+  document.getElementById("sum-export-btn").classList.add("hidden");
   document.getElementById("sum-empty").classList.remove("hidden");
+  state.summaryMarkdown = "";
   document.getElementById("quiz-list").innerHTML = "";
   document.getElementById("quiz-score-banner").classList.add("hidden");
+  document.getElementById("quiz-retake-btn").classList.add("hidden");
   document.getElementById("quiz-empty").classList.remove("hidden");
   closePreview();
 }
@@ -454,6 +458,7 @@ function buildSingleCiteButton(citation, highlightText = "") {
   btn.className = "cite-pill-btn";
   btn.textContent = `👁️ Page ${citePage}`;
   btn.title = `${citeDoc} — Page ${citePage}`;
+  btn.onpointerdown = (e) => e.stopPropagation();
   btn.onclick = (e) => {
     e.stopPropagation();
     openPreview(citeDoc, Number(citePage), highlightText);
@@ -710,31 +715,42 @@ function renderFlashcards() {
   }
 }
 
+function downloadMarkdown(filename, content) {
+  const blob = new Blob([content], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function exportFlashcardsMarkdown() {
   if (!state.cards.length) return;
   const lines = ["# AI Study Assistant Flashcards\n"];
   state.cards.forEach((c, idx) => {
     lines.push(`## ${idx + 1}. ${c.front}\n- **Answer:** ${c.back}\n- **Citation:** ${c.citation}\n`);
   });
-  const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "ai_study_assistant_flashcards.md";
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadMarkdown("ai_study_assistant_flashcards.md", lines.join("\n"));
 }
 
 /* Summary */
 function renderSummaryOutput(answer, sources, focusTopic = "") {
   if (!answer) return;
+  state.summaryMarkdown = answer;
   if (focusTopic) document.getElementById("sum-topic-input").value = focusTopic;
   const out = document.getElementById("sum-output");
   out.innerHTML = formatSimpleMarkdown(answer, sources || []);
   wireInlineCitations(out);
   if (sources?.length) out.appendChild(buildCitationButtons(sources));
   document.getElementById("sum-empty").classList.add("hidden");
+  document.getElementById("sum-export-btn").classList.remove("hidden");
   out.classList.remove("hidden");
+}
+
+function exportSummaryMarkdown() {
+  if (!state.summaryMarkdown) return;
+  downloadMarkdown("ai_study_assistant_study_guide.md", state.summaryMarkdown);
 }
 
 async function generateSummary() {
@@ -792,6 +808,7 @@ function renderQuiz() {
   if (!state.quizQuestions.length) {
     emptyEl.classList.remove("hidden");
     banner.classList.add("hidden");
+    document.getElementById("quiz-retake-btn").classList.add("hidden");
     listEl.innerHTML = "";
     return;
   }
@@ -800,14 +817,17 @@ function renderQuiz() {
   listEl.innerHTML = "";
 
   const answeredKeys = Object.keys(state.quizAnswers);
+  const retakeBtn = document.getElementById("quiz-retake-btn");
   if (answeredKeys.length) {
     const score = answeredKeys.filter(
       (i) => state.quizAnswers[i] === state.quizQuestions[i].correct_option
     ).length;
     banner.textContent = `Score: ${score} / ${state.quizQuestions.length} (${answeredKeys.length} answered)`;
     banner.classList.remove("hidden");
+    retakeBtn.classList.remove("hidden");
   } else {
     banner.classList.add("hidden");
+    retakeBtn.classList.add("hidden");
   }
 
   state.quizQuestions.forEach((q, qIdx) => {
@@ -1033,7 +1053,13 @@ function wireEvents() {
   document.getElementById("fc-export-btn").onclick = exportFlashcardsMarkdown;
 
   document.getElementById("sum-generate-btn").onclick = generateSummary;
+  document.getElementById("sum-export-btn").onclick = exportSummaryMarkdown;
   document.getElementById("quiz-generate-btn").onclick = generateQuiz;
+  document.getElementById("quiz-retake-btn").onclick = () => {
+    state.quizAnswers = {};
+    renderQuiz();
+    syncWorkspacePatch({ quiz_answers: {} });
+  };
 
   document.getElementById("nav-mode-badge").onclick = openModeModal;
   document.getElementById("side-mode-pill").onclick = openModeModal;

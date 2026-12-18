@@ -1,30 +1,75 @@
 # AI Study Assistant — PDF & Image RAG Platform
 
-A dark-aesthetic, **online + offline** AI Study Assistant built with **Python, LangChain, FAISS + BM25 Hybrid Search, RapidOCR, PyPDFium2, FastAPI**, and an interactive single-page web UI (plus an optional Streamlit interface in `app.py`).
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-RAG-1C3C3C)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-Upload **digital PDFs, scanned image-only PDFs, or direct note photos (`PNG`, `JPG`, `WebP`)**, ask questions with **real-time SSE streaming**, inspect **highlighted source citations on live page previews**, revise with **3D flashcards**, generate **structured study guides**, and test yourself with **concept-based practice MCQs**.
+A dark-aesthetic, **online + offline** AI Study Assistant built with **Python, LangChain, FAISS + BM25 Hybrid Search, RapidOCR, PyPDFium2, FastAPI**, and a custom Midnight-Aurora web UI (with an optional Streamlit interface in `app.py`).
+
+Upload **digital PDFs, scanned image-only PDFs, or direct note photos (`PNG`, `JPG`, `WebP`)**, ask doubts with **real-time SSE token streaming**, inspect **highlighted citations directly on live page previews**, revise with **3D active-recall flashcards**, export **structured study guides**, and practice with **concept-based MCQs**.
+
+---
+
+## Screenshots
+
+### 1. Midnight-Aurora Landing & Workspace
+![Landing Hero](docs/screenshots/hero-landing.png)
+
+### 2. Streaming Chat + Highlighted Live PDF Page Preview
+![Chat PDF and Highlighted Preview](docs/screenshots/chat-highlighted-preview.png)
+
+### 3. Direct Note Image (`PNG`/`JPG`) Upload + Automatic OCR + Highlights
+![Direct Image Upload and OCR Highlight](docs/screenshots/image-ocr-highlight.png)
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    U["PDF / Scanned PDF / Note Image"] --> EXT{"Digital Text >= 25 chars?"}
+    EXT -- "Yes" --> NORM["Normalize & Page-Aware Chunking"]
+    EXT -- "No (Scan / Photo)" --> OCR["Offline RapidOCR (ONNX)"]
+    OCR -- "Sparse Text & Online" --> VIS["Online Vision Fallback"]
+    OCR --> NORM
+    VIS --> NORM
+    NORM --> IDX["Hybrid Index: FAISS Dense + BM25Okapi Sparse"]
+    IDX --> RRF["Reciprocal Rank Fusion (RRF)"]
+    RRF --> GEN{"Offline Extractive or Online LLM"}
+    GEN --> SSE["Chat PDF (SSE Stream)"]
+    GEN --> FC["3D Flashcards + Mastery + .md Export"]
+    GEN --> SG["Study Guide + .md Export"]
+    GEN --> QZ["Concept MCQs + Retake"]
+    RRF --> PREV["PyPDFium2 + Pillow RGBA Passage Highlights"]
+    IDX --> STORE["Persistent Workspace (data/workspaces/)"]
+```
+
+---
 
 ## Key Features
-- **Hybrid RAG Retrieval Engine (`FAISS` + `BM25` + RRF):** Combines dense vector search with sparse BM25Okapi keyword scoring via Reciprocal Rank Fusion ([eval.py](src/ai_study_assistant/eval.py)).
-- **Live SSE Streaming Answers (`💬 Chat PDF`):** Real-time token streaming via Server-Sent Events (`/api/ask/stream`) cleanly structured into Short Explanation + Detailed Points with bottom clickable `👁️ Page X` pills.
-- **Highlighted Live PDF Page Previews:** Clicking any source pill renders the exact cited page PNG with **translucent yellow-amber highlighter overlays** over the matched passages—working on both digital PDFs (`pypdfium2` text bounding boxes) and scanned/image uploads (`RapidOCR` pixel bounding boxes).
+- **Hybrid RAG Retrieval (`FAISS` + `BM25Okapi` + RRF):** Combines semantic vector search with exact keyword BM25 ranking ([retriever.py](src/ai_study_assistant/retriever.py)) and includes an automated benchmark ([eval.py](src/ai_study_assistant/eval.py)).
+- **Live SSE Streaming (`💬 Chat PDF`):** Real-time token streaming via `/api/ask/stream` producing structured **Short Explanation + Detailed Points** with clickable bottom `👁️ Page X` source pills.
+- **Highlighted Live Page Previews:** Clicking any `👁️` source pill renders the exact cited page PNG with **translucent yellow-amber highlighter overlays** over matched passages—using `pypdfium2` text bounding boxes on digital PDFs and `RapidOCR` pixel bounding boxes on scans/images ([pdf_preview.py](src/ai_study_assistant/pdf_preview.py)).
 - **Scanned PDF & Direct Image OCR + Online Vision Fallback:**
-  - Automatically runs **offline ONNX OCR (`rapidocr-onnxruntime`)** on scanned PDFs and uploaded `PNG`/`JPG`/`JPEG`/`WebP` photos.
-  - Falls back to multimodal **Online Vision** (`GeminiProvider` / `OpenAICompatibleProvider`) when Online AI is active and offline OCR yields sparse text.
-- **Persistent Workspaces (`data/workspaces/`):** Automatically saves indexed PDFs/images, FAISS + BM25 index, chat history, flashcards mastery progress, study guide, and quiz answers across reloads and server restarts.
-- **4 Study Tools in One Workspace:**
-  - **💬 Chat PDF:** Grounded Q&A with quick file upload (`📎`) and highlighted citations.
-  - **🗂️ 3D Flashcards:** Interactive active-recall flip cards (`🔄 Show Answer`), mastery tracker, and `.md` export.
-  - **📝 Study Guide:** Topic-grouped revision notes with boilerplate/table noise filtering.
-  - **🧠 Practice Quiz:** Concept-driven A/B/C/D MCQs with instant explanations and page preview pills.
-- **Automatic Online & Offline Modes:**
-  - **Offline Study (Zero Key):** Works completely offline out of the box using local embeddings, RapidOCR, and grounded extractive synthesis.
-  - **Online AI Mode:** Configure `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, or `OPENROUTER_API_KEY` in `.env` or switch anytime via the in-app **Study Mode** modal (also supports local Ollama).
+  - Automatically runs **offline ONNX OCR (`rapidocr-onnxruntime`)** on scanned PDFs and uploaded `PNG`, `JPG`, `JPEG`, or `WebP` photos ([ocr.py](src/ai_study_assistant/ocr.py)).
+  - Seamlessly falls back to multimodal **Online Vision** (`GeminiProvider` / `OpenAICompatibleProvider`) when Online AI mode is enabled and offline OCR finds sparse text.
+- **Persistent Workspaces:** Auto-saves indexed PDFs/images, hybrid index, chat history, flashcards mastery progress, study guide, and quiz answers to `data/workspaces/` across browser reloads and server restarts ([workspace_store.py](src/ai_study_assistant/workspace_store.py)).
+- **4 Integrated Study Tools:**
+  - **💬 Chat PDF:** Grounded Q&A, quick document-specific topic chips, and inline `📎` file upload.
+  - **🗂️ 3D Flashcards:** Active-recall flip cards (`🔄 Show Answer`), clickable back-side page pills, mastery progress bar, and Markdown export.
+  - **📝 Study Guide:** Topic-grouped revision guide with boilerplate/table noise filtering and `.md` export.
+  - **🧠 Practice Quiz:** Auto-generated concept MCQs (4 distinct options), instant explanations with page links, and `🔄 Retake Quiz`.
+- **Automatic Online & Offline Modes:** Works 100% offline with zero API keys, or switch anytime via the in-app **Study Mode** modal (`Gemini`, `Groq`, `OpenAI`, `OpenRouter`, or local `Ollama`).
+
+---
 
 ## Project Structure
 
 ```text
 ai-study-assistant/
+├── .github/workflows/ci.yml        # Automated CI: mypy --strict, ruff check, pytest
+├── docs/screenshots/               # UI showcase screenshots
 ├── frontend/                       # Custom Midnight-Aurora SPA (HTML / CSS / JS)
 │   ├── index.html
 │   ├── styles.css
@@ -33,49 +78,58 @@ ai-study-assistant/
 │   ├── server.py                   # FastAPI server, SSE streaming & REST API
 │   ├── config.py                   # Backend & session mode resolver (online/offline)
 │   ├── models.py                   # Pydantic schemas (chunks, quiz, workspace state)
-│   ├── ocr.py                      # RapidOCR offline extraction, image->PDF, Vision fallback
-│   ├── pdf_loader.py               # Digital + scanned PDF extraction & page-aware chunking
+│   ├── ocr.py                      # RapidOCR extraction, image->PDF & Vision fallback
+│   ├── pdf_loader.py               # Digital + scanned PDF extraction & chunking
 │   ├── pdf_preview.py              # pypdfium2 PNG renderer & RGBA passage highlighter
-│   ├── retriever.py                # BM25Okapi + FAISS + RRF hybrid search & persistence
-│   ├── llm.py                      # Gemini / OpenAI-compatible / Offline synthesis & quiz builders
+│   ├── retriever.py                # BM25Okapi + FAISS + RRF hybrid search
+│   ├── llm.py                      # Gemini / OpenAI-compatible / Offline synthesis & quiz
 │   ├── pipeline.py                 # End-to-end RAG & streaming orchestration
 │   ├── workspace_store.py          # Disk-backed session workspace persistence
-│   ├── sample_pdf.py               # Built-in demo CS notes PDF generator
+│   ├── sample_pdf.py               # Built-in demo OS & DBMS notes PDF generator
 │   └── eval.py                     # Retrieval Hit@K / MRR benchmark runner
 ├── app.py                          # Optional Streamlit UI
 ├── pyproject.toml                  # Dependencies & strict mypy / ruff configuration
-└── tests/                          # Unit, OCR, preview, restart-persistence & server tests
+├── LICENSE                         # MIT License
+└── tests/                          # Unit, OCR, preview, restart-persistence & API tests
 ```
+
+---
 
 ## Quick Start (Fresh Clone)
 
 ```bash
-# 1. Create and activate a virtual environment (Python 3.11+)
+# 1. Clone the repository
+git clone https://github.com/utkarshcc2/ai-study-assistant.git
+cd ai-study-assistant
+
+# 2. Create and activate a virtual environment (Python 3.11+)
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 # macOS / Linux:
 # source .venv/bin/activate
 
-# 2. Install the package and dependencies
+# 3. Install dependencies
 pip install -e ".[dev]"
 
-# 3. (Optional) Enable Online AI mode in .env — leave skipped for 100% Offline Study mode!
+# 4. (Optional) Enable Online AI keys in .env — leave skipped for 100% Offline mode!
 cp .env.example .env
 
-# 4. Launch the AI Study Assistant web app
+# 5. Launch the FastAPI web app
 python -m uvicorn ai_study_assistant.server:app --host 127.0.0.1 --port 8000
 ```
 
 Then open **http://127.0.0.1:8000** in your browser.
 
+---
+
 ## Verification & Benchmarking
 
 ```bash
-# Run retrieval benchmark
+# Run retrieval Hit@K / MRR benchmark
 python -m ai_study_assistant.eval
 
-# Run strict type-checking, linting, and tests
+# Run strict type-checking, linting, and full test suite
 mypy src tests --strict
 ruff check .
 pytest -v --tb=short

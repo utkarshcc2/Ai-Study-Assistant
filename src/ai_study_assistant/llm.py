@@ -480,7 +480,8 @@ class ExtractiveFallbackProvider:
         if re.search(
             r"\b(?:semester|complete\s+unit[-\s]?wise|easy\s+exam\s+notes|"
             r"simple\s+english,\s+clear\s+points|version\s+name\s*&\s*simple\s+analogy|"
-            r"what\s+users\s+do\s*&\s*examples|name\s*&\s*simple\s*analogy)\b",
+            r"what\s+users\s+do\s*&\s*examples|name\s*&\s*simple\s*analogy|"
+            r"tool\s+type|best\s+used\s+for|easy\s+exam\s+points)\b",
             line,
             re.I,
         ):

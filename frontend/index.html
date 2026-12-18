@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
 </head>
 <body>
   <!-- Ambient Background -->
@@ -466,6 +466,7 @@
             <div class="tool-panel" id="panel-summary">
               <div class="tool-controls">
                 <input type="text" id="sum-topic-input" placeholder="Optional topic focus..." />
+                <button class="btn-glass-sm hidden" id="sum-export-btn" type="button">⬇ Export .md</button>
                 <button class="btn-primary-pill" id="sum-generate-btn" type="button">Generate Study Guide</button>
               </div>
               <div id="sum-empty" class="panel-empty">
@@ -483,6 +484,7 @@
                   <option value="4" selected>4 Questions</option>
                   <option value="6">6 Questions</option>
                 </select>
+                <button class="btn-glass-sm hidden" id="quiz-retake-btn" type="button">🔄 Retake Quiz</button>
                 <button class="btn-primary-pill" id="quiz-generate-btn" type="button">Generate Quiz</button>
               </div>
               <div id="quiz-score-banner" class="quiz-score-banner hidden"></div>
@@ -572,6 +574,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>
