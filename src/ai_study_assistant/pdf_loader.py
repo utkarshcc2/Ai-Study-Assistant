@@ -30,14 +30,23 @@ def normalize_pdf_text(raw_text: str) -> str:
             continue
         is_list_or_heading = bool(
             re.match(
-                r"^(?:[•\-\*]|\d+[.)]|\d+\.\d+|unit\s+\d+|chapter\s+\d+|figure\s+\d+)\b",
+                r"^(?:[•\-\*]|\d+[.)]|\d+\.\d+|\(\d+(?:\.\d+)+\)|"
+                r"(?:\d+\s+)?(?:unit|chapter)\s+\d+|figure\s+\d+)\b",
                 line,
                 re.I,
             )
         )
         prev = merged_lines[-1] if merged_lines else ""
         prev_is_heading = bool(
-            re.match(r"^(?:unit\s+\d+|chapter\s+\d+|\d+\.\d+\s+|figure\s+\d+)", prev, re.I)
+            re.match(
+                r"^(?:(?:\d+\s+)?(?:unit|chapter)\s+\d+|\d+\.\d+\s+|figure\s+\d+)",
+                prev,
+                re.I,
+            )
+            or (
+                "•" in prev
+                and bool(re.search(r"\b(?:chapter|unit)\s+\d+\b", prev, re.I))
+            )
         )
         prev_is_wrapped = bool(
             prev

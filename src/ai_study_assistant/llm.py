@@ -301,15 +301,31 @@ class ExtractiveFallbackProvider:
     def _render_overview_answer(self, sections: list[tuple[str, str, list[str]]]) -> str:
         intro_points: list[str] = []
         topic_blocks: list[str] = []
+        seen_headings: set[str] = set()
         for heading, _citation, points in sections[:6]:
             added_to_intro = False
             if len(intro_points) < 2:
-                intro_points.append(points[0])
+                intro_cand = next(
+                    (p for p in points if len(p) >= 48),
+                    points[0],
+                )
+                intro_points.append(intro_cand)
                 added_to_intro = True
-            detail_pts = points[1:4] if (added_to_intro and len(points) > 1) else points[:3]
+            detail_pts = (
+                [p for p in points if not (added_to_intro and p == intro_points[-1])][:3]
+                if len(points) > 1
+                else points[:3]
+            )
+            if not detail_pts:
+                continue
             title = heading or "Key Concepts"
+            title_key = title.lower()
             bullet_lines = "\n".join(f"- {pt}" for pt in detail_pts)
-            topic_blocks.append(f"#### {title}\n{bullet_lines}")
+            if title_key in seen_headings:
+                topic_blocks.append(bullet_lines)
+            else:
+                seen_headings.add(title_key)
+                topic_blocks.append(f"#### {title}\n{bullet_lines}")
 
         return (
             "### Short Summary\n"
@@ -478,6 +494,18 @@ class ExtractiveFallbackProvider:
         """Detect title-page banners, diagram fragments, table headers, and page markers."""
         if re.match(r"^(?:page\s+\d+(?:\s+of\s+\d+)?|figure\s+\d+\s*:)", line, re.I):
             return True
+        if re.match(r"^(?:\d+\s+)?chapter\s+\d+\s*[•\-:]", line, re.I):
+            return True
+        if re.match(r"^draft\s+of\s+[a-z]+\s+\d{1,2},\s+\d{4}\.?$", line, re.I):
+            return True
+        if re.match(
+            r"^[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+)?\s*&\s*"
+            r"[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+)?\.?$",
+            line,
+        ):
+            return True
+        if re.match(r"^(?:\(\d+(?:\.\d+)+\)|/[0-9a-zA-Z]+|\[[^\]]+\]\s+\S+)", line):
+            return True
         if re.search(
             r"\b(?:semester|complete\s+unit[-\s]?wise|easy\s+exam\s+notes|"
             r"simple\s+english,\s+clear\s+points|version\s+name\s*&\s*simple\s+analogy|"
@@ -508,10 +536,11 @@ class ExtractiveFallbackProvider:
         raw_line: str,
         line_idx: int,
     ) -> list[str]:
+        _ = line_idx
         parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", raw_line) if p.strip()]
         merged_parts = cls._attach_examples(parts)
         cleaned_out: list[str] = []
-        for part_idx, part in enumerate(merged_parts):
+        for part in merged_parts:
             if cls._is_boilerplate_line(part):
                 continue
             if re.search(
@@ -520,17 +549,23 @@ class ExtractiveFallbackProvider:
                 re.I,
             ):
                 continue
-            if line_idx == 0 and part_idx == 0 and (part[0].islower() or part[0] in "),.;:"):
+            if part[0].islower() or part[0] in "),.;:/":
                 continue
             has_structure = bool(
                 re.search(
-                    r"[:=.]|\b(?:is|are|was|were|means|uses|connects|shows|stores|defines|"
-                    r"works|helps|builds|guarantees|occurs|allows|caches|removes|prevents)\b",
+                    r"[:=]|\b(?:is|are|was|were|means|uses|connects|shows|stores|defines|"
+                    r"works|helps|builds|guarantees|occurs|allows|caches|removes|prevents|"
+                    r"encodes|decodes|computes|learns|maps|generates|translates|attends|"
+                    r"produces|predicts|represents|combines|tracks|ranks|counts|manages|"
+                    r"handles|provides|enables|supports|evaluates|reduces|improves)\b",
                     part,
                     re.I,
                 )
             )
-            if len(part.split()) <= 6 and not has_structure:
+            word_count = len(part.split())
+            if word_count <= 6 and not has_structure:
+                continue
+            if not has_structure and (word_count < 7 or not part.endswith((".", "!", "?"))):
                 continue
             if len(part) >= 24 or "=" in part or ":" in part:
                 cleaned_out.append(part)
@@ -880,7 +915,8 @@ def _fallback_flashcards_from_sources(
         if len(cards) >= num_cards:
             break
         c = item.chunk
-        front = f"What is {term}?"
+        copula = "are" if full_def.lower().startswith("are ") else "is"
+        front = f"What {copula} {term}?"
         key = front.lower()
         if key in seen_fronts:
             continue
@@ -907,7 +943,10 @@ def _fallback_flashcards_from_sources(
             for sent in pts:
                 if len(cards) >= num_cards:
                     break
-                if ExtractiveFallbackProvider._is_example_only(sent):
+                if (
+                    ExtractiveFallbackProvider._is_example_only(sent)
+                    or ExtractiveFallbackProvider._is_boilerplate_line(sent)
+                ):
                     continue
                 cleaned_sent = re.sub(
                     r"^(?:Simple\s+Meaning|Meaning)\s*:\s+",
@@ -915,8 +954,10 @@ def _fallback_flashcards_from_sources(
                     sent,
                     flags=re.I,
                 ).strip()
+                if not cleaned_sent or cleaned_sent[0].islower() or cleaned_sent[0] in "[(/":
+                    continue
                 words = cleaned_sent.split()
-                if len(words) < 5:
+                if len(words) < 6:
                     continue
                 front = f"Explain: {' '.join(words[:5]).rstrip('.,:')}..."
                 if front.lower() in seen_fronts or any(
@@ -981,6 +1022,72 @@ def _shorten_quiz_text(text: str, max_len: int = 132) -> str:
     return f"{cut}..."
 
 
+_NON_CONCEPT_SUBJECTS = {
+    "there",
+    "here",
+    "this",
+    "that",
+    "these",
+    "those",
+    "it",
+    "they",
+    "we",
+    "you",
+    "he",
+    "she",
+    "one",
+    "two",
+    "three",
+    "another",
+    "other",
+    "others",
+    "some",
+    "many",
+    "most",
+    "all",
+    "each",
+    "every",
+    "both",
+    "few",
+    "several",
+    "none",
+    "nothing",
+    "something",
+    "everything",
+    "anything",
+    "such",
+    "below",
+    "above",
+    "first",
+    "second",
+    "third",
+    "figure",
+    "table",
+    "equation",
+    "eq",
+    "section",
+    "chapter",
+    "unit",
+    "example",
+    "examples",
+    "draft",
+    "note",
+    "notes",
+    "page",
+    "pages",
+    "however",
+    "therefore",
+    "meanwhile",
+    "instead",
+    "moreover",
+    "finally",
+    "similarly",
+    "thus",
+    "now",
+    "then",
+}
+
+
 def _extract_concept_facts(
     sources: list[RetrievedChunk],
 ) -> list[tuple[str, str, str, RetrievedChunk]]:
@@ -997,15 +1104,19 @@ def _extract_concept_facts(
             or len(term.split()) > 6
             or len(full_def) < 16
             or term[0].islower()
+            or term[0].isdigit()
+            or "&" in term
+            or bool(re.search(r"\b[A-Z]\.$", term))
         ):
             return
         lower_term = term.lower()
-        if lower_term in _GENERIC_DEF_LABELS or lower_term in {
-            "introduction",
-            "overview",
-            "summary",
-            "conclusion",
-        }:
+        first_word = lower_term.split()[0]
+        if (
+            lower_term in _GENERIC_DEF_LABELS
+            or lower_term in _NON_CONCEPT_SUBJECTS
+            or first_word in _NON_CONCEPT_SUBJECTS
+            or lower_term in {"introduction", "overview", "summary", "conclusion"}
+        ):
             return
         if lower_term.startswith(
             ("why ", "how ", "what ", "when ", "where ", "who ", "important ", "simple ")

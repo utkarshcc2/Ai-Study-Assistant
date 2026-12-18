@@ -284,3 +284,47 @@ def test_flashcards_and_study_guide_filter_banners_tables_and_truncated_lines() 
     assert not guide.answer.rstrip().endswith(" or")
     assert "Semantic Web" in guide.answer
     assert "Metadata" in guide.answer
+
+
+def test_textbook_overview_and_flashcards_clean_noise() -> None:
+    from ai_study_assistant.sample_pdf import build_text_pdf_bytes
+
+    pdf_bytes = build_text_pdf_bytes(
+        [
+            "Speech and Language Processing.\n"
+            "Daniel Jurafsky & James H.\n"
+            "Draft of December 29, 2021.\n"
+            "10.1 Encoder-Decoder Models\n"
+            "Encoder-Decoder Models: Map an input sequence to an output sequence.\n"
+            "There is a representational bottleneck when compressing long inputs into one vector.",
+            "6 CHAPTER 10 • MACHINE TRANSLATION AND ENCODER-DECODER MODELS\n"
+            "(10.6) [El jefe]i dio con un libro.\n"
+            "/0i Mostr'o a un descifrador ambulante.\n"
+            "[The boss] came upon a book.\n"
+            "information from the entire source sentence to pass through this bottleneck.\n"
+            "Attention Mechanism: Computes dynamic context vectors over encoder hidden states.",
+            "8 CHAPTER 10 • MACHINE TRANSLATION AND ENCODER-DECODER MODELS\n"
+            "Teacher Forcing: Feeds ground-truth target tokens during decoder training.\n"
+            "Beam Search: Maintains top candidate translations at each decoding step.",
+        ]
+    )
+    pipeline = StudyAssistantPipeline(config=RAGConfig(embedding_backend="hash"))
+    pipeline.ingest_pdfs([("Unit-5 10 (1).pdf", pdf_bytes)])
+
+    cards, _ = pipeline.generate_flashcards(num_cards=6)
+    assert cards
+    for card in cards:
+        assert card.front != "What is There?"
+        assert "There?" not in card.front
+        assert "Daniel Jurafsky" not in card.front
+        assert "Draft of December" not in card.front
+
+    resp = pipeline.ask("briefly explain")
+    assert resp.answer.count("#### Key Concepts") <= 1
+    assert "Daniel Jurafsky" not in resp.answer
+    assert "Draft of December" not in resp.answer
+    assert "Speech and Language Processing" not in resp.answer
+    assert "CHAPTER 10" not in resp.answer
+    assert "Mostr'o" not in resp.answer
+    assert "information from the entire source sentence" not in resp.answer
+    assert "Encoder-Decoder Models" in resp.answer or "Attention Mechanism" in resp.answer
