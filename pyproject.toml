@@ -39,6 +39,9 @@ dev = [
     "ruff>=0.8.0",
 ]
 
+[project.scripts]
+ai-study-assistant = "ai_study_assistant.server:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

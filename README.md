@@ -1,5 +1,6 @@
 # AI Study Assistant — PDF & Image RAG Platform
 
+[![CI](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/utkarshcc2/Ai-Study-Assistant/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-RAG-1C3C3C)
@@ -95,12 +96,12 @@ ai-study-assistant/
 
 ---
 
-## Quick Start (Fresh Clone)
+## Quick Start (60-Second Reviewer Setup — Zero API Keys Needed)
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/utkarshcc2/ai-study-assistant.git
-cd ai-study-assistant
+git clone https://github.com/utkarshcc2/Ai-Study-Assistant.git
+cd Ai-Study-Assistant
 
 # 2. Create and activate a virtual environment (Python 3.11+)
 python -m venv .venv
@@ -109,17 +110,21 @@ python -m venv .venv
 # macOS / Linux:
 # source .venv/bin/activate
 
-# 3. Install dependencies
-pip install -e ".[dev]"
+# 3. Install dependencies (either command works cleanly)
+pip install -r requirements.txt
+# or: pip install -e ".[dev]"
 
 # 4. (Optional) Enable Online AI keys in .env — leave skipped for 100% Offline mode!
 cp .env.example .env
 
 # 5. Launch the FastAPI web app
-python -m uvicorn ai_study_assistant.server:app --host 127.0.0.1 --port 8000
+python -m ai_study_assistant.server
+# or: ai-study-assistant
 ```
 
-Then open **http://127.0.0.1:8000** in your browser.
+Then open **http://127.0.0.1:8000** in your browser and click **Try Interactive Demo** (or upload your own PDFs / PNG / JPG notes).
+
+> **Optional Streamlit Interface:** Prefer Streamlit? Run `streamlit run app.py` (also supports PDF + PNG/JPG uploads and offline/online modes).
 
 ---
 

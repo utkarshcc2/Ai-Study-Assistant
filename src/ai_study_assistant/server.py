@@ -39,7 +39,17 @@ from ai_study_assistant.workspace_store import WorkspaceStore
 
 load_dotenv()
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def _resolve_project_root() -> Path:
+    package_root = Path(__file__).resolve().parents[2]
+    if (package_root / "frontend").exists():
+        return package_root
+    if (Path.cwd() / "frontend").exists():
+        return Path.cwd()
+    return package_root
+
+
+PROJECT_ROOT = _resolve_project_root()
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 
@@ -317,6 +327,11 @@ def create_app(workspace_dir: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Frontend bundle not found.")
         return FileResponse(index_path)
 
+    @app.get("/health", tags=["system"])
+    def healthcheck() -> dict[str, str]:
+        """Lightweight healthcheck endpoint for reviewers and deployments."""
+        return {"status": "ok", "version": "0.2.0"}
+
     @app.get("/api/status", response_model=StatusResponse)
     def get_status(
         x_session_id: Annotated[str, Header()] = "default",
@@ -587,7 +602,9 @@ def main() -> None:
     """Run the production ASGI web server."""
     import uvicorn
 
-    uvicorn.run("ai_study_assistant.server:app", host="127.0.0.1", port=8000, reload=False)
+    host = os.getenv("STUDY_HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", os.getenv("STUDY_PORT", "8000")))
+    uvicorn.run("ai_study_assistant.server:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

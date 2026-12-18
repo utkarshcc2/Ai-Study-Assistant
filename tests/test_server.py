@@ -21,6 +21,10 @@ def test_server_full_study_flow_with_demo_and_upload(tmp_path: Path) -> None:
     assert home_res.status_code == 200
     assert "AI Study Assistant" in home_res.text
 
+    health_res = client.get("/health")
+    assert health_res.status_code == 200
+    assert health_res.json()["status"] == "ok"
+
     status_res = client.get("/api/status", headers=headers)
     assert status_res.status_code == 200
     assert status_res.json()["index_stats"] is None
